@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trace-autopsy"
+version = "1.0.0"
+description = "Deterministic reasoning-dataset hygiene and forensics CLI (zero-GPU, stdlib-only)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.8"
+authors = [
+  { name = "Karan S.", email = "karan@sun.day" },
+]
+keywords = [
+  "datasets",
+  "reasoning",
+  "chain-of-thought",
+  "huggingface",
+  "data-hygiene",
+  "forensics",
+  "evaluation",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://sun.day"
+Repository = "https://github.com/krn17/trace-autopsy"
+Issues = "https://github.com/krn17/trace-autopsy/issues"
+
+[project.scripts]
+trace-autopsy = "trace_autopsy.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

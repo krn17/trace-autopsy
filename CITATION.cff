@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use TraceAutopsy in research or dataset evaluation, please cite it using this metadata."
+title: "TraceAutopsy: Deterministic Reasoning-Dataset Hygiene & Forensics CLI"
+version: "1.0.0"
+date-released: "2026-12-27"
+authors:
+  - family-names: "S."
+    given-names: "Karan"
+    orcid: "https://orcid.org/0009-0001-9422-5934"
+    affiliation: "Sunday Systems"
+license: Apache-2.0
+repository-code: "https://github.com/krn17/trace-autopsy"
+url: "https://sun.day"
+keywords:
+  - reasoning-datasets
+  - dataset-hygiene
+  - forensics
+  - huggingface
+  - chain-of-thought

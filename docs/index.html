@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceAutopsy Live 20-Dataset HuggingFace Scorecard (2026-12-27)</title>
+<style>
+  :root {
+    --paper: #faf9f6;
+    --surface: #ffffff;
+    --ink: #171714;
+    --muted: #5a5850;
+    --line: #e2dfd7;
+    --clean-fg: #185c37;
+    --clean-bg: #e7f4ec;
+    --flag-fg: #94291d;
+    --flag-bg: #fbeae8;
+    --warn-fg: #7a4f00;
+    --warn-bg: #fdf3dc;
+    --err-fg: #4a3f5c;
+    --err-bg: #efeaf6;
+    --info-fg: #1a4b6e;
+    --info-bg: #e6f0f7;
+    --accent: #1d4e47;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 36px 24px 56px;
+  }
+  header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  h1 {
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 820px;
+    margin: 0;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kpi-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 26px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .kpi-flag .kpi-val { color: var(--flag-fg); }
+  .kpi-clean .kpi-val { color: var(--clean-fg); }
+  .kpi-err .kpi-val { color: var(--err-fg); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .filter-btn {
+    appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .filter-btn:hover {
+    border-color: var(--ink);
+  }
+  .filter-btn.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+  .search-input {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 7px 12px;
+    font-size: 13px;
+    min-width: 240px;
+    color: var(--ink);
+  }
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #f3f1eb;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 10px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  thead th.num { text-align: right; }
+  thead th .arrow { margin-left: 4px; opacity: 0.45; }
+  thead th.sort-asc .arrow::after { content: "▲"; opacity: 1; }
+  thead th.sort-desc .arrow::after { content: "▼"; opacity: 1; }
+  thead th:not(.sort-asc):not(.sort-desc) .arrow::after { content: "↕"; }
+  tbody td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #fbfaf7; }
+  .num { text-align: right; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .nowrap { white-space: nowrap; }
+  .ds-name a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .ds-name a:hover { text-decoration: underline; }
+  .ds-text { font-weight: 600; }
+  .ds-sub {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 2px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .pill {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin: 1px 2px 1px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .pill-clean { color: var(--clean-fg); background: var(--clean-bg); }
+  .pill-flag { color: var(--flag-fg); background: var(--flag-bg); }
+  .pill-warn { color: var(--warn-fg); background: var(--warn-bg); }
+  .pill-err { color: var(--err-fg); background: var(--err-bg); }
+  .pill-info { color: var(--info-fg); background: var(--info-bg); }
+  .pill-muted { color: var(--muted); background: #f0eee8; }
+  .count-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 8px 0 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .method {
+    margin-top: 32px;
+    padding: 22px 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .method h2 {
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    font-size: 20px;
+    margin: 0 0 10px;
+  }
+  .method ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .method li { margin-bottom: 6px; }
+  footer {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">TraceAutopsy v1.0.0 | Scan date: 2026-12-27 | Structural Metrics Only</p>
+    <h1>TraceAutopsy Live 20-Dataset HuggingFace Scorecard (2026-12-27)</h1>
+    <p class="subtitle">
+      Deterministic, zero-GPU hygiene scan of public HuggingFace reasoning datasets.
+      No model reasoning or answer text is stored or mirrored; every value below is a structural
+      count, percentage, ratio, or flag derived from sampled rows.
+    </p>
+  </header>
+
+  <section class="kpis" aria-label="Summary metrics">
+    <div class="kpi"><div class="kpi-label">Datasets Scanned</div><div class="kpi-val">20</div></div>
+    <div class="kpi kpi-flag"><div class="kpi-label">Flagged Hazard</div><div class="kpi-val">9</div></div>
+    <div class="kpi kpi-clean"><div class="kpi-label">Clean Pass</div><div class="kpi-val">10</div></div>
+    <div class="kpi kpi-err"><div class="kpi-label">Schema / Server Err</div><div class="kpi-val">1</div></div>
+    <div class="kpi"><div class="kpi-label">Total Rows Sampled</div><div class="kpi-val">1100</div></div>
+  </section>
+
+  <div class="controls">
+    <div class="btn-group" role="group" aria-label="Filter datasets">
+      <button type="button" class="filter-btn active" data-filter="all">All (20)</button>
+      <button type="button" class="filter-btn" data-filter="flagged">Flagged (9)</button>
+      <button type="button" class="filter-btn" data-filter="clean">Clean (10)</button>
+      <button type="button" class="filter-btn" data-filter="error">Errors (1)</button>
+    </div>
+    <input type="search" id="searchBox" class="search-input" placeholder="Filter by dataset or flag..." aria-label="Filter by dataset or flag">
+  </div>
+
+  <div class="table-wrap">
+    <table id="scoreTable">
+      <thead>
+        <tr>
+          <th data-type="text">Dataset <span class="arrow"></span></th>
+          <th data-type="text">Last Mod <span class="arrow"></span></th>
+          <th data-type="text">License <span class="arrow"></span></th>
+          <th data-type="num" class="num">Rows (API / Card) <span class="arrow"></span></th>
+          <th data-type="text">Schema <span class="arrow"></span></th>
+          <th data-type="num" class="num">n <span class="arrow"></span></th>
+          <th data-type="num" class="num">Med Approx Reas Tok <span class="arrow"></span></th>
+          <th data-type="num" class="num">Empty Reas <span class="arrow"></span></th>
+          <th data-type="num" class="num">Short &lt;300 <span class="arrow"></span></th>
+          <th data-type="num" class="num">Summary Notes <span class="arrow"></span></th>
+          <th data-type="num" class="num">Prefix Dup <span class="arrow"></span></th>
+          <th data-type="num" class="num">12-gram Loop <span class="arrow"></span></th>
+          <th data-type="num" class="num">Vis / Billed <span class="arrow"></span></th>
+          <th data-type="num">Flags <span class="arrow"></span></th>
+          <th data-type="text">Verdict <span class="arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody>
+<tr data-bucket="flagged" data-search="aimar00/openfrontier-10k short_truncated_cot(55.0%_lt300tok,med=163) low_visible_to_billed_ratio(med=0.427) benchmark_mention(hle,swe-bench,swe-bench_verified,terminal-bench) reasoning_trace"><td data-sort="aimar00/openfrontier-10k"><div class="ds-name"><a href="https://huggingface.co/datasets/aimar00/OpenFrontier-10K" target="_blank" rel="noopener noreferrer">aimar00/OpenFrontier-10K</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,5015,10031</div></td><td data-sort="2026-12-26" class="mono nowrap">2026-12-26</td><td data-sort="mit" class="mono nowrap">mit</td><td data-sort="10051.000000" class="num mono">10,051</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="163.000000" class="num mono">163</td><td data-sort="3.300000" class="num mono">3.3%</td><td data-sort="55.000000" class="num mono">55.0%</td><td data-sort="5.000000" class="num mono">5.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.427000" class="num mono">0.427<div class="ds-sub">reas: 0.134, n=60</div></td><td data-sort="3"><span class="pill pill-flag">SHORT_TRUNCATED_COT(55.0%_lt300tok,med=163)</span> <span class="pill pill-flag">LOW_VISIBLE_TO_BILLED_RATIO(med=0.427)</span> <span class="pill pill-warn">BENCHMARK_MENTION(HLE,SWE-bench,SWE-bench_Verified,Terminal-Bench)</span></td><td data-sort="flagged" class="nowrap"><span class="pill pill-flag">Flagged</span></td></tr>
+<tr data-bucket="flagged" data-search="morethought/fable-5.1-max-reasoning-filtered-10000x empty_reasoning_critical(100.0%) card_row_count_drift(api=5000,card=10000,ratio=0.50x) reasoning_trace"><td data-sort="morethought/fable-5.1-max-reasoning-filtered-10000x"><div class="ds-name"><a href="https://huggingface.co/datasets/MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x" target="_blank" rel="noopener noreferrer">MoreThought/Fable-5.1-Max-Reasoning-Filtered-10000x</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,2490,4980</div></td><td data-sort="2026-10-10" class="mono nowrap">2026-10-10</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="5000.000000" class="num mono">5,000<div class="ds-sub">card: 10,000 (0.50x)</div></td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="0.000000" class="num mono">0</td><td data-sort="100.000000" class="num mono">100.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="28.300000" class="num mono">28.3%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="2"><span class="pill pill-flag">EMPTY_REASONING_CRITICAL(100.0%)</span> <span class="pill pill-flag">CARD_ROW_COUNT_DRIFT(api=5000,card=10000,ratio=0.50x)</span></td><td data-sort="flagged" class="nowrap"><span class="pill pill-flag">Flagged</span></td></tr>
+<tr data-bucket="flagged" data-search="dsffgfg456/fable-5-coding-and-debugging-traces empty_reasoning_critical(73.3%) prefix_dup_trap(100.0%) reasoning_trace"><td data-sort="dsffgfg456/fable-5-coding-and-debugging-traces"><div class="ds-name"><a href="https://huggingface.co/datasets/DSFFGFG456/fable-5-coding-and-debugging-traces" target="_blank" rel="noopener noreferrer">DSFFGFG456/fable-5-coding-and-debugging-traces</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,6235,12470</div></td><td data-sort="2026-08-05" class="mono nowrap">2026-08-05</td><td data-sort="cc-by-4.0" class="mono nowrap">cc-by-4.0</td><td data-sort="12490.000000" class="num mono">12,490</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="0.000000" class="num mono">0</td><td data-sort="73.300000" class="num mono">73.3%</td><td data-sort="10.000000" class="num mono">10.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="100.000000" class="num mono">100.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="2"><span class="pill pill-flag">EMPTY_REASONING_CRITICAL(73.3%)</span> <span class="pill pill-flag">PREFIX_DUP_TRAP(100.0%)</span></td><td data-sort="flagged" class="nowrap"><span class="pill pill-flag">Flagged</span></td></tr>
+<tr data-bucket="flagged" data-search="r0b0tlab/qwen3.8-max-glm5.2-kimi-k3-distillation short_truncated_cot(95.0%_lt300tok,med=184) card_row_count_drift(api=890684,card=57937,ratio=15.37x) partial_rows_http_501 reasoning_trace"><td data-sort="r0b0tlab/qwen3.8-max-glm5.2-kimi-k3-distillation"><div class="ds-name"><a href="https://huggingface.co/datasets/r0b0tlab/qwen3.8-max-glm5.2-kimi-k3-distillation" target="_blank" rel="noopener noreferrer">r0b0tlab/qwen3.8-max-glm5.2-kimi-k3-distillation</a></div><div class="ds-sub">sft_balanced/train | stratified_3pt | offsets: 0 | Partial stratified fetch HTTP errors encountered: 501,501</div></td><td data-sort="2026-08-02" class="mono nowrap">2026-08-02</td><td data-sort="other" class="mono nowrap">other</td><td data-sort="890684.000000" class="num mono">890,684<div class="ds-sub">card: 57,937 (15.37x)</div></td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="20.000000" class="num mono">20</td><td data-sort="184.000000" class="num mono">184</td><td data-sort="5.000000" class="num mono">5.0%</td><td data-sort="95.000000" class="num mono">95.0%</td><td data-sort="10.000000" class="num mono">10.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="3"><span class="pill pill-flag">SHORT_TRUNCATED_COT(95.0%_lt300tok,med=184)</span> <span class="pill pill-flag">CARD_ROW_COUNT_DRIFT(api=890684,card=57937,ratio=15.37x)</span> <span class="pill pill-err">PARTIAL_ROWS_HTTP_501</span></td><td data-sort="flagged" class="nowrap"><span class="pill pill-flag">Flagged</span></td></tr>
+<tr data-bucket="flagged" data-search="teichai/claude-4.5-opus-high-reasoning-250x summary_notes_cot(21.7%) ngram_loop_collapse(13.3%) reasoning_trace"><td data-sort="teichai/claude-4.5-opus-high-reasoning-250x"><div class="ds-name"><a href="https://huggingface.co/datasets/TeichAI/claude-4.5-opus-high-reasoning-250x" target="_blank" rel="noopener noreferrer">TeichAI/claude-4.5-opus-high-reasoning-250x</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,115,230</div></td><td data-sort="2025-11-28" class="mono nowrap">2025-11-28</td><td data-sort="unknown" class="mono nowrap">unknown</td><td data-sort="250.000000" class="num mono">250</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="426.000000" class="num mono">426</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="45.000000" class="num mono">45.0%</td><td data-sort="21.700000" class="num mono">21.7%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="13.300000" class="num mono">13.3%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="2"><span class="pill pill-flag">SUMMARY_NOTES_COT(21.7%)</span> <span class="pill pill-warn">NGRAM_LOOP_COLLAPSE(13.3%)</span></td><td data-sort="flagged" class="nowrap"><span class="pill pill-flag">Flagged</span></td></tr>
+<tr data-bucket="flagged" data-search="nohurry/opus-4.6-reasoning-3000x-filtered short_truncated_cot(60.0%_lt300tok,med=247) reasoning_trace"><td data-sort="nohurry/opus-4.6-reasoning-3000x-filtered"><div class="ds-name"><a href="https://huggingface.co/datasets/nohurry/Opus-4.6-Reasoning-3000x-filtered" target="_blank" rel="noopener noreferrer">nohurry/Opus-4.6-Reasoning-3000x-filtered</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,1153,2306</div></td><td data-sort="2026-03-31" class="mono nowrap">2026-03-31</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="2326.000000" class="num mono">2,326</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="247.000000" class="num mono">247</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="60.000000" class="num mono">60.0%</td><td data-sort="18.300000" class="num mono">18.3%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="1"><span class="pill pill-flag">SHORT_TRUNCATED_COT(60.0%_lt300tok,med=247)</span></td><td data-sort="flagged" class="nowrap"><span class="pill pill-flag">Flagged</span></td></tr>
+<tr data-bucket="flagged" data-search="manusagents/gpt-5.5-gemini-3.1-pro-grok-4-claude-fable-5-mythos-5-qwen-3.7-max-and-more-distillation-dataset empty_reasoning_critical(100.0%) reasoning_trace"><td data-sort="manusagents/gpt-5.5-gemini-3.1-pro-grok-4-claude-fable-5-mythos-5-qwen-3.7-max-and-more-distillation-dataset"><div class="ds-name"><a href="https://huggingface.co/datasets/Manusagents/GPT-5.5-Gemini-3.1-Pro-Grok-4-Claude-Fable-5-Mythos-5-Qwen-3.7-Max-and-more-Distillation-Dataset" target="_blank" rel="noopener noreferrer">Manusagents/GPT-5.5-Gemini-3.1-Pro-Grok-4-Claude-Fable-5-Mythos-5-Qwen-3.7-Max-and-more-Distillation-Dataset</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,8374478,16748956</div></td><td data-sort="2026-08-29" class="mono nowrap">2026-08-29</td><td data-sort="mit" class="mono nowrap">mit</td><td data-sort="16748976.000000" class="num mono">16,748,976</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="0.000000" class="num mono">0</td><td data-sort="100.000000" class="num mono">100.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="21.700000" class="num mono">21.7%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="1"><span class="pill pill-flag">EMPTY_REASONING_CRITICAL(100.0%)</span></td><td data-sort="flagged" class="nowrap"><span class="pill pill-flag">Flagged</span></td></tr>
+<tr data-bucket="flagged" data-search="lordx64/reasoning-distill-claude-opus-4-7-max empty_reasoning_high(18.3%) short_truncated_cot(61.7%_lt300tok,med=76) low_visible_to_billed_ratio(med=0.461) reasoning_trace"><td data-sort="lordx64/reasoning-distill-claude-opus-4-7-max"><div class="ds-name"><a href="https://huggingface.co/datasets/lordx64/reasoning-distill-claude-opus-4-7-max" target="_blank" rel="noopener noreferrer">lordx64/reasoning-distill-claude-opus-4-7-max</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,4052,8104</div></td><td data-sort="2026-04-20" class="mono nowrap">2026-04-20</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="8124.000000" class="num mono">8,124<div class="ds-sub">card: 8,124 (1.00x)</div></td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="76.000000" class="num mono">76</td><td data-sort="18.300000" class="num mono">18.3%</td><td data-sort="61.700000" class="num mono">61.7%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.461000" class="num mono">0.461<div class="ds-sub">reas: 0.107, n=60</div></td><td data-sort="3"><span class="pill pill-flag">EMPTY_REASONING_HIGH(18.3%)</span> <span class="pill pill-flag">SHORT_TRUNCATED_COT(61.7%_lt300tok,med=76)</span> <span class="pill pill-flag">LOW_VISIBLE_TO_BILLED_RATIO(med=0.461)</span></td><td data-sort="flagged" class="nowrap"><span class="pill pill-flag">Flagged</span></td></tr>
+<tr data-bucket="clean" data-search="harness-hub/ultracyber benchmark_mention(terminal-bench) task_bundle"><td data-sort="harness-hub/ultracyber"><div class="ds-name"><a href="https://huggingface.co/datasets/harness-hub/UltraCyber" target="_blank" rel="noopener noreferrer">harness-hub/UltraCyber</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,2929,5858 | Detected task_bundle schema; reasoning-field checks skipped because rows describe task containers rather than </div></td><td data-sort="2026-12-25" class="mono nowrap">2026-12-25</td><td data-sort="mit" class="mono nowrap">mit</td><td data-sort="5878.000000" class="num mono">5,878</td><td data-sort="task_bundle"><span class="pill pill-warn">task_bundle</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="0.000000" class="num mono">0</td><td data-sort="100.000000" class="num mono">100.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="1"><span class="pill pill-warn">BENCHMARK_MENTION(Terminal-Bench)</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+<tr data-bucket="flagged" data-search="harness-hub/ultraterminal training_inadmissible(76.7%) benchmark_mention(terminal-bench) task_bundle"><td data-sort="harness-hub/ultraterminal"><div class="ds-name"><a href="https://huggingface.co/datasets/harness-hub/UltraTerminal" target="_blank" rel="noopener noreferrer">harness-hub/UltraTerminal</a></div><div class="ds-sub">default/coding | stratified_3pt | offsets: 0,432,865 | Detected task_bundle schema; reasoning-field checks skipped because rows describe task containers rather than </div></td><td data-sort="2026-12-25" class="mono nowrap">2026-12-25</td><td data-sort="other" class="mono nowrap">other</td><td data-sort="885.000000" class="num mono">885</td><td data-sort="task_bundle"><span class="pill pill-warn">task_bundle</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="0.000000" class="num mono">0</td><td data-sort="100.000000" class="num mono">100.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="2"><span class="pill pill-flag">TRAINING_INADMISSIBLE(76.7%)</span> <span class="pill pill-warn">BENCHMARK_MENTION(Terminal-Bench)</span></td><td data-sort="flagged" class="nowrap"><span class="pill pill-flag">Flagged</span></td></tr>
+<tr data-bucket="clean" data-search="openbmb/ultradata-sft-agent-2609 ngram_loop_collapse(23.3%) reasoning_trace"><td data-sort="openbmb/ultradata-sft-agent-2609"><div class="ds-name"><a href="https://huggingface.co/datasets/openbmb/UltraData-SFT-Agent-2609" target="_blank" rel="noopener noreferrer">openbmb/UltraData-SFT-Agent-2609</a></div><div class="ds-sub">Code-Agent/train | stratified_3pt | offsets: 0,11375,22750</div></td><td data-sort="2026-12-22" class="mono nowrap">2026-12-22</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="22770.000000" class="num mono">22,770</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="5838.000000" class="num mono">5,838</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="23.300000" class="num mono">23.3%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="1"><span class="pill pill-warn">NGRAM_LOOP_COLLAPSE(23.3%)</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+<tr data-bucket="clean" data-search="ortexvortex/qwen4max-hy4flash-distill ngram_loop_collapse(30.0%) reasoning_trace"><td data-sort="ortexvortex/qwen4max-hy4flash-distill"><div class="ds-name"><a href="https://huggingface.co/datasets/ortexvortex/Qwen4Max-Hy4Flash-Distill" target="_blank" rel="noopener noreferrer">ortexvortex/Qwen4Max-Hy4Flash-Distill</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,4254,8509</div></td><td data-sort="2026-11-21" class="mono nowrap">2026-11-21</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="8529.000000" class="num mono">8,529</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="3136.000000" class="num mono">3,136</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="6.700000" class="num mono">6.7%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="11.700000" class="num mono">11.7%</td><td data-sort="30.000000" class="num mono">30.0%</td><td data-sort="1.033000" class="num mono">1.033<div class="ds-sub">reas: 0.548, n=60</div></td><td data-sort="1"><span class="pill pill-warn">NGRAM_LOOP_COLLAPSE(30.0%)</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+<tr data-bucket="error" data-search="thinkingmachines/tinkerbench schema_or_server_http_501 eval_canary_present unknown"><td data-sort="thinkingmachines/tinkerbench"><div class="ds-name"><a href="https://huggingface.co/datasets/thinkingmachines/tinkerbench" target="_blank" rel="noopener noreferrer">thinkingmachines/tinkerbench</a></div><div class="ds-sub">err: {&#x27;error&#x27;: &#x27;Not supported: dataset viewer is disabled in thinkingmachines/tinkerbench confi</div></td><td data-sort="2026-12-18" class="mono nowrap">2026-12-18</td><td data-sort="other" class="mono nowrap">other</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="unknown"><span class="pill pill-muted">unknown</span></td><td data-sort="0.000000" class="num mono">0</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="2"><span class="pill pill-err">SCHEMA_OR_SERVER_HTTP_501</span> <span class="pill pill-flag">EVAL_CANARY_PRESENT</span></td><td data-sort="error" class="nowrap"><span class="pill pill-err">Schema Error</span></td></tr>
+<tr data-bucket="clean" data-search="open-r1/openr1-math-220k  reasoning_trace"><td data-sort="open-r1/openr1-math-220k"><div class="ds-name"><a href="https://huggingface.co/datasets/open-r1/OpenR1-Math-220k" target="_blank" rel="noopener noreferrer">open-r1/OpenR1-Math-220k</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,46856,93713</div></td><td data-sort="2025-02-18" class="mono nowrap">2025-02-18</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="93733.000000" class="num mono">93,733</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="2836.000000" class="num mono">2,836</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="8.300000" class="num mono">8.3%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="0"><span class="pill pill-muted">none</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+<tr data-bucket="clean" data-search="huggingfaceswarms/fineswarms-math ngram_loop_collapse(13.3%) multi_agent_episode"><td data-sort="huggingfaceswarms/fineswarms-math"><div class="ds-name"><a href="https://huggingface.co/datasets/HuggingFaceSwarms/FineSwarms-Math" target="_blank" rel="noopener noreferrer">HuggingFaceSwarms/FineSwarms-Math</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,2049,4099 | Detected multi_agent_episode schema; reasoning-field checks relaxed and prefix deduplication keyed by (problem</div></td><td data-sort="2026-12-17" class="mono nowrap">2026-12-17</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="4119.000000" class="num mono">4,119</td><td data-sort="multi_agent_episode"><span class="pill pill-info">multi_agent_episode</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="0.000000" class="num mono">0</td><td data-sort="100.000000" class="num mono">100.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="13.300000" class="num mono">13.3%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="1"><span class="pill pill-warn">NGRAM_LOOP_COLLAPSE(13.3%)</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+<tr data-bucket="clean" data-search="jadaspecialist/deepseek-v4.1-flash-agentic-reasoning-traces  reasoning_trace"><td data-sort="jadaspecialist/deepseek-v4.1-flash-agentic-reasoning-traces"><div class="ds-name"><a href="https://huggingface.co/datasets/jadaspecialist/DeepSeek-V4.1-Flash-Agentic-Reasoning-Traces" target="_blank" rel="noopener noreferrer">jadaspecialist/DeepSeek-V4.1-Flash-Agentic-Reasoning-Traces</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,781,1563</div></td><td data-sort="2026-12-22" class="mono nowrap">2026-12-22</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="1583.000000" class="num mono">1,583</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="4422.000000" class="num mono">4,422</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="5.000000" class="num mono">5.0%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="0"><span class="pill pill-muted">none</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+<tr data-bucket="clean" data-search="simplescaling/s1k-1.1  reasoning_trace"><td data-sort="simplescaling/s1k-1.1"><div class="ds-name"><a href="https://huggingface.co/datasets/simplescaling/s1K-1.1" target="_blank" rel="noopener noreferrer">simplescaling/s1K-1.1</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,490,980</div></td><td data-sort="2025-02-27" class="mono nowrap">2025-02-27</td><td data-sort="mit" class="mono nowrap">mit</td><td data-sort="1000.000000" class="num mono">1,000</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="8908.000000" class="num mono">8,908</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="6.700000" class="num mono">6.7%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="0"><span class="pill pill-muted">none</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+<tr data-bucket="clean" data-search="bespokelabs/bespoke-stratos-17k benchmark_mention(aime2024,gpqa,livecodebench) reasoning_trace"><td data-sort="bespokelabs/bespoke-stratos-17k"><div class="ds-name"><a href="https://huggingface.co/datasets/bespokelabs/Bespoke-Stratos-17k" target="_blank" rel="noopener noreferrer">bespokelabs/Bespoke-Stratos-17k</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,8345,16690</div></td><td data-sort="2025-01-31" class="mono nowrap">2025-01-31</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="16710.000000" class="num mono">16,710</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="2650.000000" class="num mono">2,650</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="1"><span class="pill pill-warn">BENCHMARK_MENTION(AIME2024,GPQA,LiveCodeBench)</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+<tr data-bucket="clean" data-search="nvidia/openmathreasoning benchmark_mention(hle) reasoning_trace"><td data-sort="nvidia/openmathreasoning"><div class="ds-name"><a href="https://huggingface.co/datasets/nvidia/OpenMathReasoning" target="_blank" rel="noopener noreferrer">nvidia/OpenMathReasoning</a></div><div class="ds-sub">default/cot | stratified_3pt | offsets: 0,1600520,3201041</div></td><td data-sort="2025-05-27" class="mono nowrap">2025-05-27</td><td data-sort="cc-by-4.0" class="mono nowrap">cc-by-4.0</td><td data-sort="3201061.000000" class="num mono">3,201,061</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="3844.000000" class="num mono">3,844</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="1.700000" class="num mono">1.7%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="6.700000" class="num mono">6.7%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="1"><span class="pill pill-warn">BENCHMARK_MENTION(HLE)</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+<tr data-bucket="clean" data-search="open-thoughts/openthoughts-114k benchmark_mention(gpqa) reasoning_trace"><td data-sort="open-thoughts/openthoughts-114k"><div class="ds-name"><a href="https://huggingface.co/datasets/open-thoughts/OpenThoughts-114k" target="_blank" rel="noopener noreferrer">open-thoughts/OpenThoughts-114k</a></div><div class="ds-sub">default/train | stratified_3pt | offsets: 0,56968,113937</div></td><td data-sort="2025-08-31" class="mono nowrap">2025-08-31</td><td data-sort="apache-2.0" class="mono nowrap">apache-2.0</td><td data-sort="113957.000000" class="num mono">113,957</td><td data-sort="reasoning_trace"><span class="pill pill-muted">reasoning_trace</span></td><td data-sort="60.000000" class="num mono">60</td><td data-sort="2356.000000" class="num mono">2,356</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="0.000000" class="num mono">0.0%</td><td data-sort="8.300000" class="num mono">8.3%</td><td data-sort="-1.000000" class="num mono">n/a</td><td data-sort="1"><span class="pill pill-warn">BENCHMARK_MENTION(GPQA)</span></td><td data-sort="clean" class="nowrap"><span class="pill pill-clean">Clean Pass</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="count-note" id="visibleCount">Showing 20 of 20 datasets.</p>
+
+  <section class="method">
+    <h2>Methodology &amp; Limitations</h2>
+    <ul>
+      <li><strong>Approximate token counts:</strong> <code>approx_reasoning_tok</code> is computed as <code>round(len(text) / 4)</code>. It is a fast tokenizer-free heuristic, not an exact tokenizer count.</li>
+      <li><strong>Stratified sampling:</strong> Default scans sample across three offsets (head, midpoint, tail) to reduce head-sort bias. Bounded samples still carry sampling uncertainty (for <code>n=60</code>, worst-case binomial margin of error is roughly +/-12.9 percentage points at 95% confidence, narrower near 0% and 100%).</li>
+      <li><strong>Schema-aware handling:</strong> Multi-agent episode datasets (<code>schema_kind=multi_agent_episode</code>) relax separated reasoning-field checks and deduplicate prefixes by <code>(problem_id, agent/turn)</code> so distinct agents solving the same task are not falsely flagged. Task-bundle registries (<code>schema_kind=task_bundle</code>) skip chain-of-thought length checks while keeping admissibility, canary, and benchmark-mention checks active.</li>
+      <li><strong>Visible-to-billed ratio:</strong> When billed token fields (<code>output_tokens</code>, <code>completion_tokens</code>, <code>billed_tokens</code>, or <code>reasoning_tokens</code>) exist, the table reports total visible approx tokens divided by billed tokens (and reasoning-only ratio below it).</li>
+      <li><strong>Dates &amp; framing:</strong> The <em>Last Mod</em> column reflects HuggingFace repository metadata so older datasets are shown with their actual dates. Automated flags are triage signals for manual review, not allegations of misconduct.</li>
+      <li><strong>ToS &amp; privacy:</strong> TraceAutopsy outputs contain zero verbatim prompts, reasoning traces, or answers.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Apache-2.0 License | Karan S., Sunday Systems</span>
+    <span>
+      <a href="https://github.com/krn17/trace-autopsy" target="_blank" rel="noopener noreferrer">GitHub</a> |
+      <a href="https://sun.day" target="_blank" rel="noopener noreferrer">sun.day</a> |
+      <a href="https://orcid.org/0009-0001-9422-5934" target="_blank" rel="noopener noreferrer">ORCID</a>
+    </span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var activeFilter = "all";
+  var searchBox = document.getElementById("searchBox");
+  var buttons = document.querySelectorAll(".filter-btn");
+  var table = document.getElementById("scoreTable");
+  var tbody = table.querySelector("tbody");
+  var headers = table.querySelectorAll("thead th");
+  var visibleCount = document.getElementById("visibleCount");
+  var sortCol = -1;
+  var sortAsc = true;
+
+  function applyFilters() {
+    var q = (searchBox.value || "").trim().toLowerCase();
+    var rows = tbody.querySelectorAll("tr");
+    var shown = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var bucket = r.getAttribute("data-bucket") || "";
+      var blob = r.getAttribute("data-search") || "";
+      var matchBucket = activeFilter === "all" || bucket === activeFilter;
+      var matchQuery = !q || blob.indexOf(q) !== -1;
+      var show = matchBucket && matchQuery;
+      r.style.display = show ? "" : "none";
+      if (show) shown++;
+    }
+    visibleCount.textContent = "Showing " + shown + " of " + rows.length + " datasets.";
+  }
+
+  for (var b = 0; b < buttons.length; b++) {
+    buttons[b].addEventListener("click", function () {
+      for (var k = 0; k < buttons.length; k++) {
+        buttons[k].classList.remove("active");
+      }
+      this.classList.add("active");
+      activeFilter = this.getAttribute("data-filter") || "all";
+      applyFilters();
+    });
+  }
+  searchBox.addEventListener("input", applyFilters);
+
+  for (var h = 0; h < headers.length; h++) {
+    (function (colIdx, th) {
+      th.addEventListener("click", function () {
+        var dtype = th.getAttribute("data-type") || "text";
+        if (sortCol === colIdx) {
+          sortAsc = !sortAsc;
+        } else {
+          sortCol = colIdx;
+          sortAsc = dtype === "text";
+        }
+        for (var j = 0; j < headers.length; j++) {
+          headers[j].classList.remove("sort-asc", "sort-desc");
+        }
+        th.classList.add(sortAsc ? "sort-asc" : "sort-desc");
+        var rowsArr = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+        rowsArr.sort(function (a, b) {
+          var av = a.children[colIdx].getAttribute("data-sort") || "";
+          var bv = b.children[colIdx].getAttribute("data-sort") || "";
+          var cmp;
+          if (dtype === "num") {
+            cmp = parseFloat(av) - parseFloat(bv);
+          } else {
+            cmp = av.localeCompare(bv);
+          }
+          return sortAsc ? cmp : -cmp;
+        });
+        for (var m = 0; m < rowsArr.length; m++) {
+          tbody.appendChild(rowsArr[m]);
+        }
+      });
+    })(h, headers[h]);
+  }
+})();
+</script>
+</body>
+</html>
