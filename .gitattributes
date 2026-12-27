@@ -1,0 +1,3 @@
+*.html linguist-vendored
+docs/*.html linguist-detectable=false
+scorecard/*.json linguist-generated=true

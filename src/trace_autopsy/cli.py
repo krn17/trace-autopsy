@@ -49,7 +49,7 @@ def run_self_test() -> int:
     assert any("EMPTY_REASONING" in f for f in bad_res["flags"]), bad_res
     assert any("PREFIX_DUP_TRAP" in f for f in bad_res["flags"]), bad_res
 
-    # 3. Clean CoT rows MUST pass cleanly (KFC)
+    # 3. Clean CoT rows MUST pass cleanly (negative control)
     good_cot = " ".join("derivation_%d_step_value" % i for i in range(420))
     good_rows = [
         {"problem": "Solve equation A", "solution": "<think>%s</think>\nFinal answer: 42" % good_cot},
